@@ -1,0 +1,1131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StudyAI - Personalized Learning Platform</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        
+        * {
+            font-family: 'Inter', sans-serif;
+        }
+        
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        @keyframes slideInRight {
+            from {
+                opacity: 0;
+                transform: translateX(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+        
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.05);
+            }
+        }
+        
+        @keyframes shimmer {
+            0% {
+                background-position: -200px 0;
+            }
+            100% {
+                background-position: calc(200px + 100%) 0;
+            }
+        }
+        
+        @keyframes float {
+            0%, 100% {
+                transform: translateY(0px);
+            }
+            50% {
+                transform: translateY(-10px);
+            }
+        }
+        
+        @keyframes glow {
+            0%, 100% {
+                box-shadow: 0 0 20px rgba(59, 130, 246, 0.3);
+            }
+            50% {
+                box-shadow: 0 0 30px rgba(59, 130, 246, 0.6);
+            }
+        }
+        
+        .animate-fadeInUp {
+            animation: fadeInUp 0.6s ease-out;
+        }
+        
+        .animate-slideInRight {
+            animation: slideInRight 0.6s ease-out;
+        }
+        
+        .animate-pulse-custom {
+            animation: pulse 2s infinite;
+        }
+        
+        .animate-float {
+            animation: float 3s ease-in-out infinite;
+        }
+        
+        .animate-glow {
+            animation: glow 2s ease-in-out infinite;
+        }
+        
+        .shimmer {
+            background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+            background-size: 200px 100%;
+            animation: shimmer 1.5s infinite;
+        }
+        
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        .glass-effect {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .card-hover {
+            transition: all 0.3s ease;
+        }
+        
+        .card-hover:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+        }
+        
+        .progress-bar {
+            background: linear-gradient(90deg, #4ade80, #22c55e);
+            transition: width 0.5s ease;
+        }
+        
+        .typing-animation::after {
+            content: '|';
+            animation: blink 1s infinite;
+        }
+        
+        @keyframes blink {
+            0%, 50% { opacity: 1; }
+            51%, 100% { opacity: 0; }
+        }
+        
+        .file-drop-zone {
+            border: 2px dashed #cbd5e1;
+            transition: all 0.3s ease;
+        }
+        
+        .file-drop-zone.dragover {
+            border-color: #3b82f6;
+            background-color: rgba(59, 130, 246, 0.1);
+        }
+        
+        .notification {
+            transform: translateX(100%);
+            transition: transform 0.3s ease;
+        }
+        
+        .notification.show {
+            transform: translateX(0);
+        }
+        
+        .modal-backdrop {
+            backdrop-filter: blur(5px);
+        }
+        
+        .study-card {
+            background: linear-gradient(145deg, #ffffff, #f8fafc);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .ai-thinking {
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4, #45b7d1, #96ceb4);
+            background-size: 400% 400%;
+            animation: gradient 3s ease infinite;
+        }
+        
+        @keyframes gradient {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <!-- Navigation -->
+    <nav class="bg-white shadow-lg sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <div class="flex items-center">
+                    <div class="flex-shrink-0 flex items-center">
+                        <div class="w-8 h-8 bg-gradient-to-r from-blue-500 to-purple-600 rounded-lg flex items-center justify-center animate-pulse-custom">
+                            <span class="text-white font-bold text-sm">AI</span>
+                        </div>
+                        <span class="ml-2 text-xl font-bold text-gray-900">StudyAI</span>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <button onclick="showNotification('Welcome to StudyAI!', 'success')" class="text-gray-600 hover:text-gray-900 px-3 py-2 rounded-md text-sm font-medium transition-colors">
+                        Dashboard
+                    </button>
+                    <button onclick="switchTab('documents')" class="text-gray-600 hover:text-gray-900 px-3 py-2 rounded-md text-sm font-medium transition-colors">
+                        Documents
+                    </button>
+                    <button onclick="switchTab('assessments')" class="text-gray-600 hover:text-gray-900 px-3 py-2 rounded-md text-sm font-medium transition-colors">
+                        Assessments
+                    </button>
+                    <button onclick="switchTab('analytics')" class="text-gray-600 hover:text-gray-900 px-3 py-2 rounded-md text-sm font-medium transition-colors">
+                        Analytics
+                    </button>
+                    <div class="w-8 h-8 bg-gray-300 rounded-full animate-float"></div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <!-- Dashboard Tab -->
+        <div id="dashboard-tab" class="tab-content">
+            <!-- Hero Section -->
+            <div class="gradient-bg rounded-2xl p-8 mb-8 text-white animate-fadeInUp">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h1 class="text-4xl font-bold mb-4">Welcome back, Student! 👋</h1>
+                        <p class="text-xl opacity-90 mb-6">Your AI-powered learning journey continues</p>
+                        <div class="flex space-x-4">
+                            <button onclick="switchTab('documents')" class="bg-white text-purple-600 px-6 py-3 rounded-lg font-semibold hover:bg-gray-100 transition-colors">
+                                Upload Documents
+                            </button>
+                            <button onclick="generateAssessment()" class="bg-purple-800 text-white px-6 py-3 rounded-lg font-semibold hover:bg-purple-900 transition-colors">
+                                Start Assessment
+                            </button>
+                        </div>
+                    </div>
+                    <div class="hidden lg:block">
+                        <div class="w-32 h-32 bg-white bg-opacity-20 rounded-full flex items-center justify-center animate-float">
+                            <span class="text-6xl">🎓</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Stats -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                <div class="bg-white rounded-xl p-6 shadow-lg card-hover animate-fadeInUp" style="animation-delay: 0.1s">
+                    <div class="flex items-center">
+                        <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
+                            <span class="text-2xl">📚</span>
+                        </div>
+                        <div class="ml-4">
+                            <p class="text-sm font-medium text-gray-600">Documents</p>
+                            <p class="text-2xl font-bold text-gray-900" id="doc-count">12</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-white rounded-xl p-6 shadow-lg card-hover animate-fadeInUp" style="animation-delay: 0.2s">
+                    <div class="flex items-center">
+                        <div class="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center">
+                            <span class="text-2xl">✅</span>
+                        </div>
+                        <div class="ml-4">
+                            <p class="text-sm font-medium text-gray-600">Completed</p>
+                            <p class="text-2xl font-bold text-gray-900" id="completed-count">8</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-white rounded-xl p-6 shadow-lg card-hover animate-fadeInUp" style="animation-delay: 0.3s">
+                    <div class="flex items-center">
+                        <div class="w-12 h-12 bg-yellow-100 rounded-lg flex items-center justify-center">
+                            <span class="text-2xl">⭐</span>
+                        </div>
+                        <div class="ml-4">
+                            <p class="text-sm font-medium text-gray-600">Avg Score</p>
+                            <p class="text-2xl font-bold text-gray-900" id="avg-score">87%</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-white rounded-xl p-6 shadow-lg card-hover animate-fadeInUp" style="animation-delay: 0.4s">
+                    <div class="flex items-center">
+                        <div class="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center">
+                            <span class="text-2xl">🔥</span>
+                        </div>
+                        <div class="ml-4">
+                            <p class="text-sm font-medium text-gray-600">Streak</p>
+                            <p class="text-2xl font-bold text-gray-900" id="streak-count">15 days</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- AI Recommendations -->
+            <div class="bg-white rounded-xl p-6 shadow-lg mb-8 animate-slideInRight">
+                <div class="flex items-center mb-6">
+                    <div class="w-10 h-10 bg-gradient-to-r from-pink-500 to-violet-500 rounded-lg flex items-center justify-center animate-glow">
+                        <span class="text-white text-xl">🤖</span>
+                    </div>
+                    <h2 class="text-2xl font-bold text-gray-900 ml-3">AI Study Recommendations</h2>
+                </div>
+                <div id="recommendations-container" class="space-y-4">
+                    <!-- Recommendations will be populated here -->
+                </div>
+                <button onclick="generateRecommendations()" class="mt-4 bg-gradient-to-r from-pink-500 to-violet-500 text-white px-6 py-3 rounded-lg font-semibold hover:from-pink-600 hover:to-violet-600 transition-all">
+                    Generate New Recommendations
+                </button>
+            </div>
+
+            <!-- Recent Activity -->
+            <div class="bg-white rounded-xl p-6 shadow-lg animate-fadeInUp">
+                <h2 class="text-2xl font-bold text-gray-900 mb-6">Recent Activity</h2>
+                <div id="activity-feed" class="space-y-4">
+                    <!-- Activity items will be populated here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Documents Tab -->
+        <div id="documents-tab" class="tab-content hidden">
+            <div class="bg-white rounded-xl p-6 shadow-lg mb-8 animate-fadeInUp">
+                <h2 class="text-2xl font-bold text-gray-900 mb-6">Document Processing Center</h2>
+                
+                <!-- File Upload Zone -->
+                <div id="file-drop-zone" class="file-drop-zone rounded-lg p-8 text-center mb-6">
+                    <div class="animate-float">
+                        <span class="text-6xl mb-4 block">📄</span>
+                        <p class="text-xl font-semibold text-gray-700 mb-2">Drop your documents here</p>
+                        <p class="text-gray-500 mb-4">or click to browse files</p>
+                        <input type="file" id="file-input" multiple accept=".pdf,.doc,.docx,.txt" class="hidden">
+                        <button onclick="document.getElementById('file-input').click()" class="bg-blue-500 text-white px-6 py-3 rounded-lg font-semibold hover:bg-blue-600 transition-colors">
+                            Choose Files
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Processing Status -->
+                <div id="processing-status" class="hidden mb-6">
+                    <div class="bg-blue-50 border border-blue-200 rounded-lg p-4">
+                        <div class="flex items-center">
+                            <div class="ai-thinking w-6 h-6 rounded-full mr-3"></div>
+                            <span class="text-blue-800 font-medium">Processing documents...</span>
+                        </div>
+                        <div class="mt-3 bg-blue-200 rounded-full h-2">
+                            <div id="processing-progress" class="progress-bar h-2 rounded-full" style="width: 0%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Document Library -->
+                <div class="mb-6">
+                    <h3 class="text-lg font-semibold text-gray-900 mb-4">Your Document Library</h3>
+                    <div id="document-library" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                        <!-- Documents will be populated here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Assessments Tab -->
+        <div id="assessments-tab" class="tab-content hidden">
+            <div class="bg-white rounded-xl p-6 shadow-lg mb-8 animate-fadeInUp">
+                <div class="flex items-center justify-between mb-6">
+                    <h2 class="text-2xl font-bold text-gray-900">AI-Generated Assessments</h2>
+                    <button onclick="generateAssessment()" class="bg-green-500 text-white px-6 py-3 rounded-lg font-semibold hover:bg-green-600 transition-colors">
+                        Generate New Assessment
+                    </button>
+                </div>
+
+                <!-- Assessment Generation Options -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                    <div class="study-card rounded-lg p-4 card-hover">
+                        <div class="text-center">
+                            <span class="text-4xl mb-3 block">🧠</span>
+                            <h3 class="font-semibold text-gray-900 mb-2">Quick Quiz</h3>
+                            <p class="text-sm text-gray-600 mb-4">5-10 questions based on recent documents</p>
+                            <button onclick="startQuickQuiz()" class="w-full bg-blue-500 text-white py-2 rounded-lg hover:bg-blue-600 transition-colors">
+                                Start Quiz
+                            </button>
+                        </div>
+                    </div>
+                    <div class="study-card rounded-lg p-4 card-hover">
+                        <div class="text-center">
+                            <span class="text-4xl mb-3 block">📝</span>
+                            <h3 class="font-semibold text-gray-900 mb-2">Practice Test</h3>
+                            <p class="text-sm text-gray-600 mb-4">Comprehensive test with detailed feedback</p>
+                            <button onclick="startPracticeTest()" class="w-full bg-purple-500 text-white py-2 rounded-lg hover:bg-purple-600 transition-colors">
+                                Start Test
+                            </button>
+                        </div>
+                    </div>
+                    <div class="study-card rounded-lg p-4 card-hover">
+                        <div class="text-center">
+                            <span class="text-4xl mb-3 block">🎯</span>
+                            <h3 class="font-semibold text-gray-900 mb-2">Adaptive Learning</h3>
+                            <p class="text-sm text-gray-600 mb-4">AI adjusts difficulty based on performance</p>
+                            <button onclick="startAdaptiveLearning()" class="w-full bg-orange-500 text-white py-2 rounded-lg hover:bg-orange-600 transition-colors">
+                                Start Learning
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Active Assessment -->
+                <div id="active-assessment" class="hidden">
+                    <div class="bg-gradient-to-r from-blue-50 to-purple-50 rounded-lg p-6 mb-6">
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="text-xl font-bold text-gray-900">Current Assessment</h3>
+                            <div class="flex items-center space-x-4">
+                                <span class="text-sm text-gray-600">Question <span id="current-question">1</span> of <span id="total-questions">10</span></span>
+                                <div class="w-32 bg-gray-200 rounded-full h-2">
+                                    <div id="assessment-progress" class="progress-bar h-2 rounded-full" style="width: 10%"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div id="question-container" class="mb-6">
+                            <!-- Question content will be populated here -->
+                        </div>
+                        <div class="flex justify-between">
+                            <button id="prev-btn" onclick="previousQuestion()" class="bg-gray-500 text-white px-6 py-2 rounded-lg hover:bg-gray-600 transition-colors" disabled>
+                                Previous
+                            </button>
+                            <button id="next-btn" onclick="nextQuestion()" class="bg-blue-500 text-white px-6 py-2 rounded-lg hover:bg-blue-600 transition-colors">
+                                Next
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Assessment History -->
+                <div>
+                    <h3 class="text-lg font-semibold text-gray-900 mb-4">Assessment History</h3>
+                    <div id="assessment-history" class="space-y-4">
+                        <!-- Assessment history will be populated here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Analytics Tab -->
+        <div id="analytics-tab" class="tab-content hidden">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+                <!-- Performance Chart -->
+                <div class="bg-white rounded-xl p-6 shadow-lg animate-fadeInUp">
+                    <h3 class="text-xl font-bold text-gray-900 mb-4">Performance Trends</h3>
+                    <canvas id="performance-chart" width="400" height="200"></canvas>
+                </div>
+
+                <!-- Subject Breakdown -->
+                <div class="bg-white rounded-xl p-6 shadow-lg animate-fadeInUp">
+                    <h3 class="text-xl font-bold text-gray-900 mb-4">Subject Performance</h3>
+                    <canvas id="subject-chart" width="400" height="200"></canvas>
+                </div>
+            </div>
+
+            <!-- Detailed Analytics -->
+            <div class="bg-white rounded-xl p-6 shadow-lg animate-slideInRight">
+                <h3 class="text-xl font-bold text-gray-900 mb-6">Detailed Analytics</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <div class="text-center p-4 bg-blue-50 rounded-lg">
+                        <div class="text-3xl font-bold text-blue-600 mb-2">2.5h</div>
+                        <div class="text-sm text-gray-600">Average Study Time</div>
+                    </div>
+                    <div class="text-center p-4 bg-green-50 rounded-lg">
+                        <div class="text-3xl font-bold text-green-600 mb-2">92%</div>
+                        <div class="text-sm text-gray-600">Completion Rate</div>
+                    </div>
+                    <div class="text-center p-4 bg-purple-50 rounded-lg">
+                        <div class="text-3xl font-bold text-purple-600 mb-2">15</div>
+                        <div class="text-sm text-gray-600">Learning Streak</div>
+                    </div>
+                    <div class="text-center p-4 bg-yellow-50 rounded-lg">
+                        <div class="text-3xl font-bold text-yellow-600 mb-2">4.2</div>
+                        <div class="text-sm text-gray-600">Difficulty Level</div>
+                    </div>
+                    <div class="text-center p-4 bg-red-50 rounded-lg">
+                        <div class="text-3xl font-bold text-red-600 mb-2">3</div>
+                        <div class="text-sm text-gray-600">Areas to Improve</div>
+                    </div>
+                    <div class="text-center p-4 bg-indigo-50 rounded-lg">
+                        <div class="text-3xl font-bold text-indigo-600 mb-2">87%</div>
+                        <div class="text-sm text-gray-600">Knowledge Retention</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification System -->
+    <div id="notification-container" class="fixed top-4 right-4 z-50 space-y-2">
+        <!-- Notifications will be added here -->
+    </div>
+
+    <!-- Assessment Modal -->
+    <div id="assessment-modal" class="fixed inset-0 bg-black bg-opacity-50 modal-backdrop hidden z-50 flex items-center justify-center">
+        <div class="bg-white rounded-xl p-8 max-w-2xl w-full mx-4 animate-fadeInUp">
+            <div class="flex items-center justify-between mb-6">
+                <h3 class="text-2xl font-bold text-gray-900">Assessment Complete! 🎉</h3>
+                <button onclick="closeAssessmentModal()" class="text-gray-400 hover:text-gray-600">
+                    <span class="text-2xl">×</span>
+                </button>
+            </div>
+            <div id="assessment-results" class="text-center">
+                <!-- Results will be populated here -->
+            </div>
+            <div class="flex justify-center mt-6">
+                <button onclick="closeAssessmentModal()" class="bg-blue-500 text-white px-8 py-3 rounded-lg font-semibold hover:bg-blue-600 transition-colors">
+                    Continue Learning
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global state
+        let currentTab = 'dashboard';
+        let documents = [];
+        let assessments = [];
+        let currentAssessment = null;
+        let currentQuestionIndex = 0;
+        let userAnswers = [];
+
+        // Sample data
+        const sampleDocuments = [
+            { id: 1, name: 'Introduction to Machine Learning.pdf', type: 'pdf', size: '2.4 MB', uploadDate: '2024-01-15', processed: true },
+            { id: 2, name: 'Data Structures Notes.docx', type: 'docx', size: '1.8 MB', uploadDate: '2024-01-14', processed: true },
+            { id: 3, name: 'Algorithms Textbook.pdf', type: 'pdf', size: '5.2 MB', uploadDate: '2024-01-13', processed: true },
+            { id: 4, name: 'Python Programming Guide.txt', type: 'txt', size: '0.9 MB', uploadDate: '2024-01-12', processed: false }
+        ];
+
+        const sampleQuestions = [
+            {
+                question: "What is the primary goal of machine learning?",
+                options: [
+                    "To replace human intelligence",
+                    "To enable computers to learn and make decisions from data",
+                    "To create faster computers",
+                    "To store large amounts of data"
+                ],
+                correct: 1,
+                explanation: "Machine learning aims to enable computers to learn patterns from data and make predictions or decisions without being explicitly programmed for every scenario."
+            },
+            {
+                question: "Which data structure follows the LIFO (Last In, First Out) principle?",
+                options: ["Queue", "Stack", "Array", "Linked List"],
+                correct: 1,
+                explanation: "A stack follows the LIFO principle where the last element added is the first one to be removed."
+            },
+            {
+                question: "What is the time complexity of binary search?",
+                options: ["O(n)", "O(log n)", "O(n²)", "O(1)"],
+                correct: 1,
+                explanation: "Binary search has O(log n) time complexity because it eliminates half of the search space in each iteration."
+            }
+        ];
+
+        // Initialize the application
+        function init() {
+            documents = [...sampleDocuments];
+            setupEventListeners();
+            populateDocumentLibrary();
+            populateActivityFeed();
+            populateAssessmentHistory();
+            generateRecommendations();
+            initializeCharts();
+            
+            // Show welcome notification
+            setTimeout(() => {
+                showNotification('Welcome to StudyAI! Your personalized learning platform is ready.', 'success');
+            }, 1000);
+        }
+
+        // Event listeners
+        function setupEventListeners() {
+            const fileInput = document.getElementById('file-input');
+            const dropZone = document.getElementById('file-drop-zone');
+
+            fileInput.addEventListener('change', handleFileSelect);
+            
+            dropZone.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                dropZone.classList.add('dragover');
+            });
+            
+            dropZone.addEventListener('dragleave', () => {
+                dropZone.classList.remove('dragover');
+            });
+            
+            dropZone.addEventListener('drop', (e) => {
+                e.preventDefault();
+                dropZone.classList.remove('dragover');
+                handleFileSelect({ target: { files: e.dataTransfer.files } });
+            });
+        }
+
+        // Tab switching
+        function switchTab(tabName) {
+            // Hide all tabs
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.add('hidden');
+            });
+            
+            // Show selected tab
+            document.getElementById(`${tabName}-tab`).classList.remove('hidden');
+            currentTab = tabName;
+            
+            // Add animation
+            document.getElementById(`${tabName}-tab`).classList.add('animate-fadeInUp');
+            
+            showNotification(`Switched to ${tabName.charAt(0).toUpperCase() + tabName.slice(1)} section`, 'info');
+        }
+
+        // File handling
+        function handleFileSelect(event) {
+            const files = Array.from(event.target.files);
+            
+            files.forEach(file => {
+                const newDoc = {
+                    id: Date.now() + Math.random(),
+                    name: file.name,
+                    type: file.name.split('.').pop(),
+                    size: formatFileSize(file.size),
+                    uploadDate: new Date().toISOString().split('T')[0],
+                    processed: false
+                };
+                
+                documents.push(newDoc);
+                processDocument(newDoc);
+            });
+            
+            populateDocumentLibrary();
+            showNotification(`${files.length} document(s) uploaded successfully!`, 'success');
+        }
+
+        function processDocument(doc) {
+            showProcessingStatus();
+            
+            // Simulate processing
+            let progress = 0;
+            const interval = setInterval(() => {
+                progress += Math.random() * 20;
+                updateProcessingProgress(Math.min(progress, 100));
+                
+                if (progress >= 100) {
+                    clearInterval(interval);
+                    doc.processed = true;
+                    hideProcessingStatus();
+                    populateDocumentLibrary();
+                    showNotification(`${doc.name} processed successfully!`, 'success');
+                    
+                    // Update document count
+                    document.getElementById('doc-count').textContent = documents.length;
+                }
+            }, 500);
+        }
+
+        function showProcessingStatus() {
+            document.getElementById('processing-status').classList.remove('hidden');
+        }
+
+        function hideProcessingStatus() {
+            document.getElementById('processing-status').classList.add('hidden');
+        }
+
+        function updateProcessingProgress(percentage) {
+            document.getElementById('processing-progress').style.width = `${percentage}%`;
+        }
+
+        function formatFileSize(bytes) {
+            if (bytes === 0) return '0 Bytes';
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+        }
+
+        // Document library
+        function populateDocumentLibrary() {
+            const container = document.getElementById('document-library');
+            container.innerHTML = '';
+            
+            documents.forEach((doc, index) => {
+                const docElement = document.createElement('div');
+                docElement.className = 'bg-white border rounded-lg p-4 card-hover animate-fadeInUp';
+                docElement.style.animationDelay = `${index * 0.1}s`;
+                
+                const statusIcon = doc.processed ? '✅' : '⏳';
+                const statusText = doc.processed ? 'Processed' : 'Processing...';
+                const statusColor = doc.processed ? 'text-green-600' : 'text-yellow-600';
+                
+                docElement.innerHTML = `
+                    <div class="flex items-center mb-3">
+                        <div class="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center">
+                            <span class="text-xl">📄</span>
+                        </div>
+                        <div class="ml-3 flex-1">
+                            <h4 class="font-semibold text-gray-900 truncate">${doc.name}</h4>
+                            <p class="text-sm text-gray-500">${doc.size} • ${doc.uploadDate}</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <span class="text-sm ${statusColor} flex items-center">
+                            ${statusIcon} ${statusText}
+                        </span>
+                        <div class="flex space-x-2">
+                            ${doc.processed ? `
+                                <button onclick="generateQuestionsFromDoc(${doc.id})" class="text-blue-600 hover:text-blue-800 text-sm">
+                                    Generate Quiz
+                                </button>
+                            ` : ''}
+                            <button onclick="deleteDocument(${doc.id})" class="text-red-600 hover:text-red-800 text-sm">
+                                Delete
+                            </button>
+                        </div>
+                    </div>
+                `;
+                
+                container.appendChild(docElement);
+            });
+        }
+
+        function deleteDocument(docId) {
+            documents = documents.filter(doc => doc.id !== docId);
+            populateDocumentLibrary();
+            showNotification('Document deleted successfully', 'info');
+            document.getElementById('doc-count').textContent = documents.length;
+        }
+
+        function generateQuestionsFromDoc(docId) {
+            const doc = documents.find(d => d.id === docId);
+            showNotification(`Generating questions from ${doc.name}...`, 'info');
+            
+            setTimeout(() => {
+                showNotification('Questions generated! Starting assessment...', 'success');
+                startQuickQuiz();
+            }, 2000);
+        }
+
+        // Assessment functions
+        function generateAssessment() {
+            showNotification('AI is generating a personalized assessment...', 'info');
+            
+            setTimeout(() => {
+                currentAssessment = {
+                    id: Date.now(),
+                    title: 'AI-Generated Assessment',
+                    questions: [...sampleQuestions],
+                    startTime: new Date(),
+                    completed: false
+                };
+                
+                currentQuestionIndex = 0;
+                userAnswers = [];
+                
+                switchTab('assessments');
+                startAssessment();
+                showNotification('Assessment ready! Good luck! 🍀', 'success');
+            }, 2000);
+        }
+
+        function startQuickQuiz() {
+            generateAssessment();
+        }
+
+        function startPracticeTest() {
+            showNotification('Preparing comprehensive practice test...', 'info');
+            setTimeout(() => {
+                generateAssessment();
+            }, 1500);
+        }
+
+        function startAdaptiveLearning() {
+            showNotification('Initializing adaptive learning system...', 'info');
+            setTimeout(() => {
+                generateAssessment();
+            }, 1500);
+        }
+
+        function startAssessment() {
+            document.getElementById('active-assessment').classList.remove('hidden');
+            document.getElementById('total-questions').textContent = currentAssessment.questions.length;
+            displayQuestion();
+        }
+
+        function displayQuestion() {
+            const question = currentAssessment.questions[currentQuestionIndex];
+            const container = document.getElementById('question-container');
+            
+            container.innerHTML = `
+                <div class="animate-fadeInUp">
+                    <h4 class="text-lg font-semibold text-gray-900 mb-4">${question.question}</h4>
+                    <div class="space-y-3">
+                        ${question.options.map((option, index) => `
+                            <label class="flex items-center p-3 border rounded-lg cursor-pointer hover:bg-gray-50 transition-colors">
+                                <input type="radio" name="answer" value="${index}" class="mr-3">
+                                <span>${option}</span>
+                            </label>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+            
+            // Update progress
+            const progress = ((currentQuestionIndex + 1) / currentAssessment.questions.length) * 100;
+            document.getElementById('assessment-progress').style.width = `${progress}%`;
+            document.getElementById('current-question').textContent = currentQuestionIndex + 1;
+            
+            // Update navigation buttons
+            document.getElementById('prev-btn').disabled = currentQuestionIndex === 0;
+            document.getElementById('next-btn').textContent = 
+                currentQuestionIndex === currentAssessment.questions.length - 1 ? 'Finish' : 'Next';
+        }
+
+        function nextQuestion() {
+            const selectedAnswer = document.querySelector('input[name="answer"]:checked');
+            
+            if (!selectedAnswer) {
+                showNotification('Please select an answer before continuing', 'warning');
+                return;
+            }
+            
+            userAnswers[currentQuestionIndex] = parseInt(selectedAnswer.value);
+            
+            if (currentQuestionIndex < currentAssessment.questions.length - 1) {
+                currentQuestionIndex++;
+                displayQuestion();
+            } else {
+                finishAssessment();
+            }
+        }
+
+        function previousQuestion() {
+            if (currentQuestionIndex > 0) {
+                currentQuestionIndex--;
+                displayQuestion();
+                
+                // Restore previous answer if exists
+                if (userAnswers[currentQuestionIndex] !== undefined) {
+                    const radio = document.querySelector(`input[name="answer"][value="${userAnswers[currentQuestionIndex]}"]`);
+                    if (radio) radio.checked = true;
+                }
+            }
+        }
+
+        function finishAssessment() {
+            currentAssessment.completed = true;
+            currentAssessment.endTime = new Date();
+            currentAssessment.answers = [...userAnswers];
+            
+            // Calculate score
+            let correct = 0;
+            currentAssessment.questions.forEach((question, index) => {
+                if (userAnswers[index] === question.correct) {
+                    correct++;
+                }
+            });
+            
+            currentAssessment.score = Math.round((correct / currentAssessment.questions.length) * 100);
+            
+            // Add to history
+            assessments.push(currentAssessment);
+            
+            // Hide active assessment
+            document.getElementById('active-assessment').classList.add('hidden');
+            
+            // Show results modal
+            showAssessmentResults(currentAssessment);
+            
+            // Update stats
+            document.getElementById('completed-count').textContent = assessments.length;
+            const avgScore = Math.round(assessments.reduce((sum, a) => sum + a.score, 0) / assessments.length);
+            document.getElementById('avg-score').textContent = `${avgScore}%`;
+            
+            populateAssessmentHistory();
+        }
+
+        function showAssessmentResults(assessment) {
+            const modal = document.getElementById('assessment-modal');
+            const resultsContainer = document.getElementById('assessment-results');
+            
+            const correct = assessment.answers.filter((answer, index) => 
+                answer === assessment.questions[index].correct
+            ).length;
+            
+            const scoreColor = assessment.score >= 80 ? 'text-green-600' : 
+                              assessment.score >= 60 ? 'text-yellow-600' : 'text-red-600';
+            
+            resultsContainer.innerHTML = `
+                <div class="animate-fadeInUp">
+                    <div class="text-6xl mb-4">${assessment.score >= 80 ? '🎉' : assessment.score >= 60 ? '👍' : '📚'}</div>
+                    <div class="text-4xl font-bold ${scoreColor} mb-2">${assessment.score}%</div>
+                    <div class="text-lg text-gray-600 mb-4">
+                        You got ${correct} out of ${assessment.questions.length} questions correct
+                    </div>
+                    <div class="text-sm text-gray-500">
+                        ${assessment.score >= 80 ? 'Excellent work! You have a strong understanding of the material.' :
+                          assessment.score >= 60 ? 'Good job! Consider reviewing the topics you missed.' :
+                          'Keep studying! Focus on the areas where you need improvement.'}
+                    </div>
+                </div>
+            `;
+            
+            modal.classList.remove('hidden');
+        }
+
+        function closeAssessmentModal() {
+            document.getElementById('assessment-modal').classList.add('hidden');
+        }
+
+        // Activity feed
+        function populateActivityFeed() {
+            const container = document.getElementById('activity-feed');
+            const activities = [
+                { icon: '📚', text: 'Completed "Machine Learning Basics" assessment', time: '2 hours ago', color: 'text-green-600' },
+                { icon: '📄', text: 'Uploaded "Data Structures Notes.docx"', time: '1 day ago', color: 'text-blue-600' },
+                { icon: '🎯', text: 'Achieved 15-day learning streak!', time: '2 days ago', color: 'text-purple-600' },
+                { icon: '⭐', text: 'Scored 92% on Python Programming quiz', time: '3 days ago', color: 'text-yellow-600' },
+                { icon: '🤖', text: 'AI recommended new study materials', time: '4 days ago', color: 'text-pink-600' }
+            ];
+            
+            container.innerHTML = activities.map((activity, index) => `
+                <div class="flex items-center p-4 bg-gray-50 rounded-lg animate-fadeInUp" style="animation-delay: ${index * 0.1}s">
+                    <div class="w-10 h-10 bg-white rounded-full flex items-center justify-center shadow-sm">
+                        <span class="text-lg">${activity.icon}</span>
+                    </div>
+                    <div class="ml-4 flex-1">
+                        <p class="text-gray-900 font-medium">${activity.text}</p>
+                        <p class="text-sm text-gray-500">${activity.time}</p>
+                    </div>
+                    <div class="w-2 h-2 ${activity.color.replace('text-', 'bg-')} rounded-full"></div>
+                </div>
+            `).join('');
+        }
+
+        // Assessment history
+        function populateAssessmentHistory() {
+            const container = document.getElementById('assessment-history');
+            
+            if (assessments.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-8 text-gray-500">
+                        <span class="text-4xl block mb-2">📝</span>
+                        <p>No assessments completed yet</p>
+                        <p class="text-sm">Start your first assessment to see your progress here</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            container.innerHTML = assessments.map((assessment, index) => `
+                <div class="bg-gray-50 rounded-lg p-4 animate-fadeInUp" style="animation-delay: ${index * 0.1}s">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h4 class="font-semibold text-gray-900">${assessment.title}</h4>
+                            <p class="text-sm text-gray-600">
+                                ${assessment.questions.length} questions • 
+                                ${new Date(assessment.startTime).toLocaleDateString()}
+                            </p>
+                        </div>
+                        <div class="text-right">
+                            <div class="text-2xl font-bold ${assessment.score >= 80 ? 'text-green-600' : 
+                                                            assessment.score >= 60 ? 'text-yellow-600' : 'text-red-600'}">
+                                ${assessment.score}%
+                            </div>
+                            <button onclick="reviewAssessment(${assessment.id})" class="text-blue-600 hover:text-blue-800 text-sm">
+                                Review
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function reviewAssessment(assessmentId) {
+            showNotification('Assessment review feature coming soon!', 'info');
+        }
+
+        // AI Recommendations
+        function generateRecommendations() {
+            const container = document.getElementById('recommendations-container');
+            
+            // Show loading state
+            container.innerHTML = `
+                <div class="flex items-center p-4 bg-gray-50 rounded-lg">
+                    <div class="ai-thinking w-6 h-6 rounded-full mr-3"></div>
+                    <span class="text-gray-600">AI is analyzing your learning patterns...</span>
+                </div>
+            `;
+            
+            setTimeout(() => {
+                const recommendations = [
+                    {
+                        icon: '🎯',
+                        title: 'Focus on Data Structures',
+                        description: 'Your recent performance suggests reviewing linked lists and trees would be beneficial.',
+                        action: 'Start Practice',
+                        color: 'bg-blue-50 border-blue-200'
+                    },
+                    {
+                        icon: '📚',
+                        title: 'Review Machine Learning Concepts',
+                        description: 'Strengthen your understanding of supervised vs unsupervised learning.',
+                        action: 'Study Now',
+                        color: 'bg-green-50 border-green-200'
+                    },
+                    {
+                        icon: '⏰',
+                        title: 'Optimal Study Time',
+                        description: 'Based on your activity, 2-3 PM appears to be your most productive time.',
+                        action: 'Set Reminder',
+                        color: 'bg-purple-50 border-purple-200'
+                    }
+                ];
+                
+                container.innerHTML = recommendations.map((rec, index) => `
+                    <div class="border rounded-lg p-4 ${rec.color} animate-fadeInUp" style="animation-delay: ${index * 0.2}s">
+                        <div class="flex items-start">
+                            <div class="text-2xl mr-3">${rec.icon}</div>
+                            <div class="flex-1">
+                                <h4 class="font-semibold text-gray-900 mb-1">${rec.title}</h4>
+                                <p class="text-gray-600 text-sm mb-3">${rec.description}</p>
+                                <button onclick="followRecommendation('${rec.title}')" class="text-blue-600 hover:text-blue-800 text-sm font-medium">
+                                    ${rec.action} →
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+            }, 2000);
+        }
+
+        function followRecommendation(title) {
+            showNotification(`Following recommendation: ${title}`, 'success');
+        }
+
+        // Charts
+        function initializeCharts() {
+            // Performance chart
+            const performanceCtx = document.getElementById('performance-chart').getContext('2d');
+            new Chart(performanceCtx, {
+                type: 'line',
+                data: {
+                    labels: ['Week 1', 'Week 2', 'Week 3', 'Week 4', 'Week 5', 'Week 6'],
+                    datasets: [{
+                        label: 'Average Score',
+                        data: [65, 72, 78, 85, 87, 92],
+                        borderColor: 'rgb(59, 130, 246)',
+                        backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 100
+                        }
+                    }
+                }
+            });
+            
+            // Subject chart
+            const subjectCtx = document.getElementById('subject-chart').getContext('2d');
+            new Chart(subjectCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Machine Learning', 'Data Structures', 'Algorithms', 'Python'],
+                    datasets: [{
+                        data: [85, 78, 92, 88],
+                        backgroundColor: [
+                            'rgba(59, 130, 246, 0.8)',
+                            'rgba(16, 185, 129, 0.8)',
+                            'rgba(245, 158, 11, 0.8)',
+                            'rgba(139, 92, 246, 0.8)'
+                        ]
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        }
+                    }
+                }
+            });
+        }
+
+        // Notification system
+        function showNotification(message, type = 'info') {
+            const container = document.getElementById('notification-container');
+            const notification = document.createElement('div');
+            
+            const colors = {
+                success: 'bg-green-500',
+                error: 'bg-red-500',
+                warning: 'bg-yellow-500',
+                info: 'bg-blue-500'
+            };
+            
+            const icons = {
+                success: '✅',
+                error: '❌',
+                warning: '⚠️',
+                info: 'ℹ️'
+            };
+            
+            notification.className = `notification ${colors[type]} text-white px-6 py-4 rounded-lg shadow-lg flex items-center space-x-3 max-w-sm`;
+            notification.innerHTML = `
+                <span class="text-lg">${icons[type]}</span>
+                <span class="flex-1">${message}</span>
+                <button onclick="this.parentElement.remove()" class="text-white hover:text-gray-200">
+                    <span class="text-lg">×</span>
+                </button>
+            `;
+            
+            container.appendChild(notification);
+            
+            // Show notification
+            setTimeout(() => {
+                notification.classList.add('show');
+            }, 100);
+            
+            // Auto remove after 5 seconds
+            setTimeout(() => {
+                if (notification.parentElement) {
+                    notification.remove();
+                }
+            }, 5000);
+        }
+
+        // Initialize the application when the page loads
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'97ed272fc1e37e9d',t:'MTc1NzgyNDI2OS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
